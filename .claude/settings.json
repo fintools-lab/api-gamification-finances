@@ -1,0 +1,11 @@
+{
+  "extraKnownMarketplaces": {
+    "monzter-plugins": {
+      "source": { "source": "github", "repo": "monzter50/agent-plugins" },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "architects@monzter-plugins": true
+  }
+}

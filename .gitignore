@@ -126,4 +126,14 @@ public/uploads/
 build/
 dist/ 
 .claude/*
+# Project skills and the team's Claude Code settings are shared — keep them in git.
+# Personal overrides go in .claude/settings.local.json (still ignored).
 !.claude/skills/
+!.claude/settings.json
+
+# Other AI tools: per-machine skill installs (shared skills come from
+# monzter50/agent-plugins at user scope; project skills live in .claude/skills,
+# exposed through the committed .agents/skills link).
+.cursor/skills/
+.github/skills/
+.gemini/skills/
