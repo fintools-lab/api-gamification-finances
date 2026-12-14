@@ -288,6 +288,155 @@
           }
         }
       },
+      "PlannedEvent": {
+        "type": "object",
+        "description": "An expected one-off income or expense on a date. `yearly` recurs on the same day every year from `date` on.",
+        "required": [
+          "id",
+          "title",
+          "type",
+          "amount",
+          "date",
+          "repeat",
+          "note",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "example": "Aguinaldo"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "income",
+              "expense"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "example": 15000
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-20"
+          },
+          "repeat": {
+            "type": "string",
+            "enum": [
+              "none",
+              "yearly"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreatePlannedEventRequest": {
+        "type": "object",
+        "required": [
+          "title",
+          "type",
+          "amount",
+          "date"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Mom's birthday"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "income",
+              "expense"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "example": 1500
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-03-03"
+          },
+          "repeat": {
+            "type": "string",
+            "enum": [
+              "none",
+              "yearly"
+            ],
+            "default": "none"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        }
+      },
+      "UpdatePlannedEventRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "income",
+              "expense"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "format": "float",
+            "minimum": 0,
+            "exclusiveMinimum": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "repeat": {
+            "type": "string",
+            "enum": [
+              "none",
+              "yearly"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          }
+        }
+      },
       "Pagination": {
         "type": "object",
         "properties": {
@@ -939,6 +1088,10 @@
     {
       "name": "API Tokens",
       "description": "Personal API tokens for the MCP server, scripts and automations"
+    },
+    {
+      "name": "Planned Events",
+      "description": "Expected income and expenses on dates (bonuses, birthdays), shown on the budget timeline"
     },
     {
       "name": "Transactions",
@@ -1876,6 +2029,231 @@
           },
           "403": {
             "description": "API token without the write scope (INSUFFICIENT_SCOPE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/planned-events": {
+      "get": {
+        "tags": [
+          "Planned Events"
+        ],
+        "summary": "List planned events",
+        "description": "Every expected income or expense of the user (bonuses, birthdays…),\nearliest first. A `yearly` event recurs on the same day every year\nfrom `date` on; clients expand occurrences for the year they show.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user's planned events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PlannedEvent"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Planned Events"
+        ],
+        "summary": "Create a planned event",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlannedEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PlannedEvent"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          }
+        }
+      }
+    },
+    "/api/planned-events/{id}": {
+      "put": {
+        "tags": [
+          "Planned Events"
+        ],
+        "summary": "Update a planned event",
+        "description": "Send only the fields to change. `note` set to null clears it.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePlannedEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PlannedEvent"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "404": {
+            "description": "Unknown or not yours (PLANNED_EVENT_NOT_FOUND)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Planned Events"
+        ],
+        "summary": "Delete a planned event",
+        "description": "Deleting a yearly event removes every occurrence.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
+          },
+          "404": {
+            "description": "Unknown or not yours (PLANNED_EVENT_NOT_FOUND)",
             "content": {
               "application/json": {
                 "schema": {

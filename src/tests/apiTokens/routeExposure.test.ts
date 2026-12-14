@@ -16,7 +16,7 @@ interface Layer {
 /** Walk the mounted routers and list "METHOD /path" for routes that accept API tokens. */
 function apiTokenRoutes (): string[] {
   const found: string[] = [];
-  const mounts: Record<string, string> = { auth: '/auth', users: '/users', transactions: '/transactions', budgets: '/budgets', accounts: '/accounts' };
+  const mounts: Record<string, string> = { auth: '/auth', users: '/users', transactions: '/transactions', budgets: '/budgets', accounts: '/accounts', plannedEvents: '/planned-events' };
   for (const layer of (routes as unknown as { stack: Layer[] }).stack) {
     const mount = Object.values(mounts).find((m) => layer.regexp.test(m));
     for (const inner of layer.handle.stack ?? []) {
@@ -47,6 +47,7 @@ describe('API token exposure', () => {
         "DELETE /budgets/:id",
         "DELETE /budgets/:id/expense/:expenseId",
         "DELETE /budgets/:id/income/:incomeId",
+        "DELETE /planned-events/:id",
         "DELETE /transactions/:id",
         "GET /accounts/",
         "GET /accounts/:id",
@@ -56,6 +57,7 @@ describe('API token exposure', () => {
         "GET /budgets/:id/expense",
         "GET /budgets/:id/income",
         "GET /budgets/stats",
+        "GET /planned-events/",
         "GET /transactions/",
         "GET /transactions/:id",
         "GET /transactions/budget/:budgetId/balance",
@@ -69,6 +71,7 @@ describe('API token exposure', () => {
         "POST /budgets/:id/duplicate",
         "POST /budgets/:id/expense",
         "POST /budgets/:id/income",
+        "POST /planned-events/",
         "POST /transactions/",
         "POST /transactions/import/screenshots",
         "POST /transactions/import/screenshots/check",
@@ -76,6 +79,7 @@ describe('API token exposure', () => {
         "PUT /budgets/:id",
         "PUT /budgets/:id/expense/:expenseId",
         "PUT /budgets/:id/income/:incomeId",
+        "PUT /planned-events/:id",
         "PUT /transactions/:id",
       ]
     `);
