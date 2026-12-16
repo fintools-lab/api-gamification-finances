@@ -37,6 +37,7 @@ model User {
   apiTokens     ApiToken[]
   importBatches ImportBatch[]
   importImages  ImportImage[]
+  plannedEvents PlannedEvent[]
 }
 
 model Account {
@@ -230,4 +231,24 @@ model ImportImage {
 
   @@unique([userId, sha256])
   @@index([batchId])
+}
+
+/// An expected one-off income or expense on a date (a bonus, a birthday),
+/// shown on the budget timeline and counted in its month's plan. With
+/// `repeat = 'yearly'` it recurs on the same day every year from `date` on.
+model PlannedEvent {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  type        String // 'income' | 'expense'
+  amountCents Int
+  /// First (or only) occurrence; a calendar day, no time.
+  date        DateTime @db.Date
+  repeat      String   @default("none") // 'none' | 'yearly'
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
 }

@@ -132,3 +132,11 @@ export class ApiTokenLimitReachedError extends AppError {
     super(`You can have at most ${max} active API tokens. Revoke one first.`, 409, 'API_TOKEN_LIMIT_REACHED');
   }
 }
+
+// ---- Planned events -------------------------------------------------------
+
+export class PlannedEventNotFoundError extends AppError {
+  constructor (message: string = 'Planned event not found') {
+    super(message, 404, 'PLANNED_EVENT_NOT_FOUND');
+  }
+}

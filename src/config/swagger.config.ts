@@ -198,6 +198,45 @@ const options: swaggerJsdoc.Options = {
             createdAt: { type: 'string', format: 'date-time' }
           }
         },
+        PlannedEvent: {
+          type: 'object',
+          description: 'An expected one-off income or expense on a date. `yearly` recurs on the same day every year from `date` on.',
+          required: ['id', 'title', 'type', 'amount', 'date', 'repeat', 'note', 'createdAt', 'updatedAt'],
+          properties: {
+            id: { type: 'string', format: 'uuid' },
+            title: { type: 'string', example: 'Aguinaldo' },
+            type: { type: 'string', enum: ['income', 'expense'] },
+            amount: { type: 'number', format: 'float', minimum: 0, exclusiveMinimum: true, example: 15000 },
+            date: { type: 'string', format: 'date', example: '2026-12-20' },
+            repeat: { type: 'string', enum: ['none', 'yearly'] },
+            note: { type: 'string', nullable: true },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' }
+          }
+        },
+        CreatePlannedEventRequest: {
+          type: 'object',
+          required: ['title', 'type', 'amount', 'date'],
+          properties: {
+            title: { type: 'string', maxLength: 100, example: "Mom's birthday" },
+            type: { type: 'string', enum: ['income', 'expense'] },
+            amount: { type: 'number', format: 'float', minimum: 0, exclusiveMinimum: true, example: 1500 },
+            date: { type: 'string', format: 'date', example: '2026-03-03' },
+            repeat: { type: 'string', enum: ['none', 'yearly'], default: 'none' },
+            note: { type: 'string', maxLength: 500, nullable: true }
+          }
+        },
+        UpdatePlannedEventRequest: {
+          type: 'object',
+          properties: {
+            title: { type: 'string', maxLength: 100 },
+            type: { type: 'string', enum: ['income', 'expense'] },
+            amount: { type: 'number', format: 'float', minimum: 0, exclusiveMinimum: true },
+            date: { type: 'string', format: 'date' },
+            repeat: { type: 'string', enum: ['none', 'yearly'] },
+            note: { type: 'string', maxLength: 500, nullable: true }
+          }
+        },
         Pagination: {
           type: 'object',
           properties: {
@@ -559,6 +598,10 @@ const options: swaggerJsdoc.Options = {
       {
         name: 'API Tokens',
         description: 'Personal API tokens for the MCP server, scripts and automations'
+      },
+      {
+        name: 'Planned Events',
+        description: 'Expected income and expenses on dates (bonuses, birthdays), shown on the budget timeline'
       },
       {
         name: 'Transactions',

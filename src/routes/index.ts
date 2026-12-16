@@ -5,6 +5,7 @@ import { userRoutes } from './users';
 import { transactionRoutes } from './transactions';
 import { budgetRoutes } from './budgets';
 import { accountRoutes } from './accounts';
+import { plannedEventRoutes } from './plannedEvents';
 import { isApiDocsEnabled } from '../config/env';
 
 const router = express.Router();
@@ -51,6 +52,12 @@ if (isApiDocsEnabled()) {
           'PUT /accounts/:id': 'Update account',
           'DELETE /accounts/:id': 'Delete account (409 if it has transactions)'
         },
+        plannedEvents: {
+          'GET /planned-events': 'List expected income/expenses (bonuses, birthdays…)',
+          'POST /planned-events': 'Create a planned event (one-time or yearly)',
+          'PUT /planned-events/:id': 'Update a planned event',
+          'DELETE /planned-events/:id': 'Delete a planned event'
+        },
         transactions: {
           'GET /transactions': 'Get all transactions (paginated, with optional filters)',
           'POST /transactions': 'Create new transaction (moves the account balance)',
@@ -93,5 +100,6 @@ router.use('/users', userRoutes);
 router.use('/transactions', transactionRoutes);
 router.use('/budgets', budgetRoutes);
 router.use('/accounts', accountRoutes);
+router.use('/planned-events', plannedEventRoutes);
 
 export { router as routes };
