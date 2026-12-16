@@ -7,3 +7,10 @@ id = "finanzas-personal-api-token"
 description = "Finanzas personal API token (fpat_)"
 regex = '''fpat_[A-Za-z0-9_-]{43}'''
 keywords = ["fpat_"]
+
+# Placeholder bearer tokens in the docs' curl examples (still in git history).
+# Matches only these exact values, so a real token in a curl example is still caught.
+[[allowlists]]
+description = "Placeholder tokens in docs curl examples"
+regexTarget = "secret"
+regexes = ['''^(YOUR_TOKEN|YOUR_TOKEN_HERE|TU_JWT_TOKEN)$''']
