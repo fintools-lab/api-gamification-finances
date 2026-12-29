@@ -163,6 +163,20 @@ export class TransactionRepository extends BaseRepository<Transaction> {
   }
 
   /**
+   * When the user's latest `limit` movements happened, newest first. Only the
+   * `date` column is read — enough for activity streaks without loading rows.
+   */
+  async findRecentDates (userId: string, limit: number): Promise<Date[]> {
+    const rows: Array<{ date: Date }> = await this.model.findMany({
+      where: { userId },
+      select: { date: true },
+      orderBy: { date: 'desc' },
+      take: limit
+    });
+    return rows.map((r) => r.date);
+  }
+
+  /**
    * Find transactions by user (no pagination)
    */
   async findByUser (userId: string): Promise<EnhancedTransaction[]> {

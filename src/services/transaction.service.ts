@@ -336,6 +336,14 @@ export class TransactionService {
   }
 
   /**
+   * When the user's latest `limit` movements happened, newest first — the
+   * input for activity streaks, without loading whole transactions.
+   */
+  async getRecentActivityDates (userId: string, limit: number): Promise<Date[]> {
+    return await transactionRepository.findRecentDates(userId, limit);
+  }
+
+  /**
      * Get financial summary for user
      */
   async getFinancialSummary (userId: string) {

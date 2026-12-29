@@ -57,6 +57,27 @@ flowchart TD
 
 **Dependency direction is one-way: down.** A lower layer never imports a higher one.
 
+### BFF layer (`src/bff/<client>/`)
+
+Client-shaped endpoints live in a self-contained module per client, **above** the
+core: `src/bff/mobile/` → `/api/mobile/*` for the mobile app (one request per
+screen). Each module has its own routes, controller, service, validator, DTO and
+`__tests__/`, mounted from `routes/index.ts`.
+
+```
+Phone ─► /api/mobile/home ─► bff/mobile (routes → controller → service)
+                                              │ calls
+Web ───► /api/accounts, ... ─► core routes → controllers → services → repositories → DB
+```
+
+- BFF services **only call core services** — no repositories, Prisma or business
+  rules. Missing data → add a method to the core service.
+- BFF endpoints are read/compose only; writes go through the core endpoints.
+- The core never imports `src/bff` (except the route index).
+  `src/tests/architecture/bffBoundary.test.ts` enforces both rules.
+- Extracting a BFF into its own deployable later = replace the service calls with
+  HTTP calls to the core; nothing else in the core changes.
+
 ### Feature modules
 
 Small resources are just one file per layer (`account.*`). A feature with several

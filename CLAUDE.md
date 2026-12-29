@@ -82,6 +82,15 @@ For a "Foo" resource, add these files in lockstep:
 7. `src/routes/foo.ts` — wire `authenticateJWT` (from `src/middleware/auth.ts`) + validators + `validate` middleware + controller methods
 8. `src/routes/index.ts` — mount `router.use('/foo', fooRoutes)`
 
+### BFF layer (`src/bff/`) — client-shaped endpoints
+
+A **backend for frontend** sits on top of the core for one client at a time. `src/bff/mobile/` serves the mobile app (`gamification-finances-mobile`) at `/api/mobile/*`: one request per screen (e.g. `GET /api/mobile/home` = everything the Dashboard shows), instead of the app stitching several core calls together.
+
+- **Self-contained module:** `src/bff/<client>/` holds its own `<client>.routes.ts`, `.controller.ts`, `.service.ts`, `.validator.ts`, `.dto.ts` and `__tests__/`. Mounted from `src/routes/index.ts` (the only core file allowed to import `src/bff`). Swagger scans `src/bff/**/*.routes.ts`.
+- **Reads only, through core services.** BFF services compose `accountService`, `transactionService`, … — never repositories, the Prisma client or `@prisma/client`, and no business rules of their own. If a screen needs data no service exposes, add a method to the **core service** (e.g. `transactionService.getRecentActivityDates`). DTO types are derived from service return types (`Awaited<ReturnType<…>>`). Writes stay on the core resource endpoints.
+- `src/tests/architecture/bffBoundary.test.ts` enforces both directions of the boundary.
+- Session-only (`authenticateJWT`) unless deliberately opened to API tokens (then update the route-exposure snapshot).
+
 ### Base repository quirks
 
 `src/repositories/base.repository.ts` uses `prisma[modelName]` indexing with `@ts-expect-error`. **The `modelName` string MUST match the Prisma model name with a lowercase first letter** (e.g. `'user'`, `'transaction'`). Mismatch = silent runtime crash. The base class loses strong typing through this indirection — repositories that need typed queries should write them out longhand rather than relying on the base methods.
