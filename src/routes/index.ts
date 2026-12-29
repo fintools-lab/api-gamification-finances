@@ -6,6 +6,7 @@ import { transactionRoutes } from './transactions';
 import { budgetRoutes } from './budgets';
 import { accountRoutes } from './accounts';
 import { plannedEventRoutes } from './plannedEvents';
+import { mobileRoutes } from './mobile';
 import { isApiDocsEnabled } from '../config/env';
 
 const router = express.Router();
@@ -51,6 +52,9 @@ if (isApiDocsEnabled()) {
           'GET /accounts/:id': 'Get account by ID',
           'PUT /accounts/:id': 'Update account',
           'DELETE /accounts/:id': 'Delete account (409 if it has transactions)'
+        },
+        mobile: {
+          'GET /mobile/home': 'Mobile Dashboard data in one request (session only)'
         },
         plannedEvents: {
           'GET /planned-events': 'List expected income/expenses (bonuses, birthdays…)',
@@ -101,5 +105,7 @@ router.use('/transactions', transactionRoutes);
 router.use('/budgets', budgetRoutes);
 router.use('/accounts', accountRoutes);
 router.use('/planned-events', plannedEventRoutes);
+// Mobile BFF: screen-sized responses composed from the services above.
+router.use('/mobile', mobileRoutes);
 
 export { router as routes };

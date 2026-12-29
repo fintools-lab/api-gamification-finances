@@ -462,6 +462,446 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/transactions/import/screenshots/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Which screenshot hashes were already imported
+         * @description Lets the client skip OCR for images it has sent before.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        sha256s: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Hashes already imported (subset of the request, lowercase) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            message?: string;
+                            data?: {
+                                imported?: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["UnauthorizedError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/transactions/import/screenshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Idempotent import of movements read from bank screenshots
+         * @description Rows are grouped by the image they were read from. Re-importing the same
+         *     screenshots, or overlapping ones, inserts nothing new; two identical
+         *     purchases inside one screenshot stay two. An image whose SHA-256 was
+         *     imported before is skipped whole. The year is inferred (screenshots
+         *     don't show it), local time is America/Cancun, and each row's budget is
+         *     derived from its date (`budgetId` stays null when that month has no
+         *     budget). Atomic: all rows commit together with the account balance.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        accountId: string;
+                        images: {
+                            sha256: string;
+                            rows: {
+                                day: number;
+                                /** @description January = 1 */
+                                month: number;
+                                /**
+                                 * @description HH:mm, local time
+                                 * @example 10:10
+                                 */
+                                time: string;
+                                /** @example Stripe *unicef mx */
+                                rawDescriptor: string;
+                                /** @example 59 */
+                                amount: number;
+                                /** @enum {string} */
+                                type: "income" | "expense";
+                                /** @description Free-text note; never the category */
+                                description?: string;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Batch recorded (possibly with 0 inserted) */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            message?: string;
+                            data?: {
+                                /** Format: uuid */
+                                batchId?: string;
+                                inserted?: number;
+                                skippedAsDuplicate?: number;
+                                skippedImages?: number;
+                                /** @description Inserted rows whose month has no budget */
+                                unbudgeted?: number;
+                                transactionIds?: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description Validation failed, invalid date (INVALID_SCREENSHOT_ROW) or account not owned (INVALID_ACCOUNT_REFERENCE) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["UnauthorizedError"];
+                /** @description API token without the write scope (INSUFFICIENT_SCOPE) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/planned-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List planned events
+         * @description Every expected income or expense of the user (bonuses, birthdays…),
+         *     earliest first. A `yearly` event recurs on the same day every year
+         *     from `date` on; clients expand occurrences for the year they show.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The user's planned events */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            message?: string;
+                            data?: components["schemas"]["PlannedEvent"][];
+                        };
+                    };
+                };
+                401: components["responses"]["UnauthorizedError"];
+            };
+        };
+        put?: never;
+        /** Create a planned event */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePlannedEventRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            message?: string;
+                            data?: components["schemas"]["PlannedEvent"];
+                        };
+                    };
+                };
+                /** @description Validation error (VALIDATION_ERROR) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["UnauthorizedError"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/planned-events/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update a planned event
+         * @description Send only the fields to change. `note` set to null clears it.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePlannedEventRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            message?: string;
+                            data?: components["schemas"]["PlannedEvent"];
+                        };
+                    };
+                };
+                /** @description Validation error (VALIDATION_ERROR) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["UnauthorizedError"];
+                /** @description Unknown or not yours (PLANNED_EVENT_NOT_FOUND) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Delete a planned event
+         * @description Deleting a yearly event removes every occurrence.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["UnauthorizedError"];
+                /** @description Unknown or not yours (PLANNED_EVENT_NOT_FOUND) */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard data for the mobile app in one request
+         * @description Replaces the Dashboard's separate calls to `/auth/me`, `/accounts`,
+         *     `/transactions/monthly/:y/:m`, `/transactions?limit=5`, `/budgets`
+         *     and `/transactions/summary`. `activity.recentDates` are the instants of
+         *     the latest 100 movements, for the streak the app computes.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Send together with `month`. Defaults to the current local month. */
+                    year?: number;
+                    /** @description 0-11 (January = 0). Send together with `year`. */
+                    month?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Dashboard data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            message?: string;
+                            data?: {
+                                user?: components["schemas"]["UserProfile"];
+                                period?: {
+                                    /** @example 2026 */
+                                    year?: number;
+                                    /**
+                                     * @description 0-11
+                                     * @example 11
+                                     */
+                                    month?: number;
+                                };
+                                accounts?: Record<string, never>[];
+                                /** @description Sum of active accounts */
+                                totalBalance?: number;
+                                monthSummary?: components["schemas"]["TransactionTotals"];
+                                /** @description Budget of the period, or null */
+                                budget?: Record<string, never> | null;
+                                recentTransactions?: components["schemas"]["Transaction"][];
+                                activity?: {
+                                    summary?: components["schemas"]["TransactionTotals"];
+                                    recentDates?: string[];
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error (VALIDATION_ERROR) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["UnauthorizedError"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/budgets/{id}": {
         parameters: {
             query?: never;
@@ -1374,6 +1814,19 @@ export interface components {
              */
             savingsProgress?: number;
         };
+        /** @description Income/expense totals (pesos) and counts over a scope */
+        TransactionTotals: {
+            /** @example 50000 */
+            totalIncome?: number;
+            /** @example 30000 */
+            totalExpense?: number;
+            /** @example 5 */
+            incomeCount?: number;
+            /** @example 12 */
+            expenseCount?: number;
+            /** @example 20000 */
+            netBalance?: number;
+        };
         /** @description Standard error envelope produced by the global errorHandler. Branch on `errorCode` or the HTTP status, not on the text. */
         Error: {
             /** @example false */
@@ -1413,6 +1866,66 @@ export interface components {
             lastUsedAt?: string | null;
             /** Format: date-time */
             createdAt?: string;
+        };
+        /** @description An expected one-off income or expense on a date. `yearly` recurs on the same day every year from `date` on. */
+        PlannedEvent: {
+            /** Format: uuid */
+            id: string;
+            /** @example Aguinaldo */
+            title: string;
+            /** @enum {string} */
+            type: "income" | "expense";
+            /**
+             * Format: float
+             * @example 15000
+             */
+            amount: number;
+            /**
+             * Format: date
+             * @example 2026-12-20
+             */
+            date: string;
+            /** @enum {string} */
+            repeat: "none" | "yearly";
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CreatePlannedEventRequest: {
+            /** @example Mom's birthday */
+            title: string;
+            /** @enum {string} */
+            type: "income" | "expense";
+            /**
+             * Format: float
+             * @example 1500
+             */
+            amount: number;
+            /**
+             * Format: date
+             * @example 2026-03-03
+             */
+            date: string;
+            /**
+             * @default none
+             * @enum {string}
+             */
+            repeat: "none" | "yearly";
+            note?: string | null;
+        };
+        UpdatePlannedEventRequest: {
+            title?: string;
+            /** @enum {string} */
+            type?: "income" | "expense";
+            /** Format: float */
+            amount?: number;
+            /** Format: date */
+            date?: string;
+            /** @enum {string} */
+            repeat?: "none" | "yearly";
+            note?: string | null;
         };
         Pagination: {
             /** @example 1 */

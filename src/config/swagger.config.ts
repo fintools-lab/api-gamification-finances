@@ -163,6 +163,17 @@ const options: swaggerJsdoc.Options = {
             }
           }
         },
+        TransactionTotals: {
+          type: 'object',
+          description: 'Income/expense totals (pesos) and counts over a scope',
+          properties: {
+            totalIncome: { type: 'number', example: 50000 },
+            totalExpense: { type: 'number', example: 30000 },
+            incomeCount: { type: 'integer', example: 5 },
+            expenseCount: { type: 'integer', example: 12 },
+            netBalance: { type: 'number', example: 20000 }
+          }
+        },
         Error: {
           type: 'object',
           description: 'Standard error envelope produced by the global errorHandler. Branch on `errorCode` or the HTTP status, not on the text.',

@@ -201,6 +201,32 @@
           }
         }
       },
+      "TransactionTotals": {
+        "type": "object",
+        "description": "Income/expense totals (pesos) and counts over a scope",
+        "properties": {
+          "totalIncome": {
+            "type": "number",
+            "example": 50000
+          },
+          "totalExpense": {
+            "type": "number",
+            "example": 30000
+          },
+          "incomeCount": {
+            "type": "integer",
+            "example": 5
+          },
+          "expenseCount": {
+            "type": "integer",
+            "example": 12
+          },
+          "netBalance": {
+            "type": "number",
+            "example": 20000
+          }
+        }
+      },
       "Error": {
         "type": "object",
         "description": "Standard error envelope produced by the global errorHandler. Branch on `errorCode` or the HTTP status, not on the text.",
@@ -2261,6 +2287,137 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/mobile/home": {
+      "get": {
+        "tags": [
+          "Mobile"
+        ],
+        "summary": "Dashboard data for the mobile app in one request",
+        "description": "Replaces the Dashboard's separate calls to `/auth/me`, `/accounts`,\n`/transactions/monthly/:y/:m`, `/transactions?limit=5`, `/budgets`\nand `/transactions/summary`. `activity.recentDates` are the instants of\nthe latest 100 movements, for the streak the app computes.\n",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "year",
+            "schema": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100
+            },
+            "description": "Send together with `month`. Defaults to the current local month."
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 11
+            },
+            "description": "0-11 (January = 0). Send together with `year`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dashboard data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "$ref": "#/components/schemas/UserProfile"
+                        },
+                        "period": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer",
+                              "example": 2026
+                            },
+                            "month": {
+                              "type": "integer",
+                              "example": 11,
+                              "description": "0-11"
+                            }
+                          }
+                        },
+                        "accounts": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "totalBalance": {
+                          "type": "number",
+                          "description": "Sum of active accounts"
+                        },
+                        "monthSummary": {
+                          "$ref": "#/components/schemas/TransactionTotals"
+                        },
+                        "budget": {
+                          "type": "object",
+                          "nullable": true,
+                          "description": "Budget of the period, or null"
+                        },
+                        "recentTransactions": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Transaction"
+                          }
+                        },
+                        "activity": {
+                          "type": "object",
+                          "properties": {
+                            "summary": {
+                              "$ref": "#/components/schemas/TransactionTotals"
+                            },
+                            "recentDates": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error (VALIDATION_ERROR)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedError"
           }
         }
       }

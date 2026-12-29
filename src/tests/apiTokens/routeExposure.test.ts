@@ -16,7 +16,7 @@ interface Layer {
 /** Walk the mounted routers and list "METHOD /path" for routes that accept API tokens. */
 function apiTokenRoutes (): string[] {
   const found: string[] = [];
-  const mounts: Record<string, string> = { auth: '/auth', users: '/users', transactions: '/transactions', budgets: '/budgets', accounts: '/accounts', plannedEvents: '/planned-events' };
+  const mounts: Record<string, string> = { auth: '/auth', users: '/users', transactions: '/transactions', budgets: '/budgets', accounts: '/accounts', plannedEvents: '/planned-events', mobile: '/mobile' };
   for (const layer of (routes as unknown as { stack: Layer[] }).stack) {
     const mount = Object.values(mounts).find((m) => layer.regexp.test(m));
     for (const inner of layer.handle.stack ?? []) {
@@ -38,6 +38,10 @@ describe('API token exposure', () => {
       expect(exposed.filter((r) => r.includes(forbidden))).toEqual([]);
     }
     expect(exposed).not.toContain('PUT /users/profile');
+  });
+
+  it('keeps the mobile BFF session-only (the app signs in with a password)', () => {
+    expect(exposed.filter((r) => r.includes('/mobile'))).toEqual([]);
   });
 
   it('matches the reviewed allow-list (update this snapshot deliberately)', () => {
