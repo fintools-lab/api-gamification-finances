@@ -1,21 +1,19 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Account } from '@prisma/client';
-import { MobileService, totalActiveBalance, MOBILE_RECENT_TRANSACTIONS, MOBILE_ACTIVITY_DATES } from '../../services/mobile.service';
-import { accountService } from '../../services/account.service';
-import { budgetService } from '../../services/budget.service';
-import { transactionService } from '../../services/transaction.service';
-import { userService } from '../../services/user.service';
-import { transactionRepository } from '../../repositories/transaction.repository';
-import { UserNotFoundError } from '../../errors/AuthErrors';
+import { MobileService, totalActiveBalance, MOBILE_RECENT_TRANSACTIONS, MOBILE_ACTIVITY_DATES } from '../mobile.service';
+import { accountService } from '../../../services/account.service';
+import { budgetService } from '../../../services/budget.service';
+import { transactionService } from '../../../services/transaction.service';
+import { userService } from '../../../services/user.service';
+import { UserNotFoundError } from '../../../errors/AuthErrors';
 
-vi.mock('../../services/account.service', () => ({ accountService: { getUserAccounts: vi.fn() } }));
-vi.mock('../../services/budget.service', () => ({ budgetService: { getBudgetByPeriod: vi.fn() } }));
-vi.mock('../../services/user.service', () => ({ userService: { getUserProfile: vi.fn() } }));
-vi.mock('../../services/transaction.service', () => ({
-  transactionService: { getMonthlySummary: vi.fn(), getTransactions: vi.fn(), getFinancialSummary: vi.fn() }
+vi.mock('../../../services/account.service', () => ({ accountService: { getUserAccounts: vi.fn() } }));
+vi.mock('../../../services/budget.service', () => ({ budgetService: { getBudgetByPeriod: vi.fn() } }));
+vi.mock('../../../services/user.service', () => ({ userService: { getUserProfile: vi.fn() } }));
+vi.mock('../../../services/transaction.service', () => ({
+  transactionService: { getMonthlySummary: vi.fn(), getTransactions: vi.fn(), getFinancialSummary: vi.fn(), getRecentActivityDates: vi.fn() }
 }));
-vi.mock('../../repositories/transaction.repository', () => ({ transactionRepository: { findRecentDates: vi.fn() } }));
-vi.mock('../../config/logger', () => ({
+vi.mock('../../../config/logger', () => ({
   logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn(), debug: vi.fn() }
 }));
 
@@ -46,7 +44,7 @@ beforeEach(() => {
   vi.mocked(budgetService.getBudgetByPeriod).mockResolvedValue(null);
   vi.mocked(transactionService.getTransactions).mockResolvedValue({ data: [{ id: 't1' }], total: 1, page: 1, totalPages: 1 } as never);
   vi.mocked(transactionService.getFinancialSummary).mockResolvedValue(totals);
-  vi.mocked(transactionRepository.findRecentDates).mockResolvedValue([NOW]);
+  vi.mocked(transactionService.getRecentActivityDates).mockResolvedValue([NOW]);
 });
 
 describe('totalActiveBalance', () => {
@@ -83,7 +81,7 @@ describe('MobileService.getHome', () => {
     expect(accountService.getUserAccounts).toHaveBeenCalledWith('u1');
     expect(transactionService.getTransactions).toHaveBeenCalledWith('u1', {}, 1, MOBILE_RECENT_TRANSACTIONS);
     expect(transactionService.getFinancialSummary).toHaveBeenCalledWith('u1');
-    expect(transactionRepository.findRecentDates).toHaveBeenCalledWith('u1', MOBILE_ACTIVITY_DATES);
+    expect(transactionService.getRecentActivityDates).toHaveBeenCalledWith('u1', MOBILE_ACTIVITY_DATES);
   });
 
   it('assembles the screen payload without the summary\'s own 1-12 month', async () => {

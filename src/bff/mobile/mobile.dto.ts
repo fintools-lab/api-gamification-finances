@@ -1,12 +1,25 @@
 /**
  * Mobile BFF response DTOs — shapes built for the mobile app's screens.
- * Each one aggregates data the generic endpoints already serve, so the phone
- * makes one request per screen instead of several.
+ *
+ * Types are derived from the core services' return values, so the BFF depends
+ * on the services' contract only (never on repositories or Prisma queries).
  */
-import { type Account } from '@prisma/client';
-import { type EnhancedBudget } from '../../repositories/budget.repository';
-import { type EnhancedTransaction } from '../../repositories/transaction.repository';
-import { type UserProfileResponseDto } from './user.dto';
+import { type accountService } from '../../services/account.service';
+import { type budgetService } from '../../services/budget.service';
+import { type transactionService } from '../../services/transaction.service';
+import { type UserProfileResponseDto } from '../../dto/response/user.dto';
+
+type Account = Awaited<ReturnType<typeof accountService.getUserAccounts>>[number];
+type Budget = Awaited<ReturnType<typeof budgetService.getBudgetByPeriod>>;
+type Transaction = Awaited<ReturnType<typeof transactionService.getTransactions>>['data'][number];
+
+export interface TransactionTotals {
+  totalIncome: number
+  totalExpense: number
+  incomeCount: number
+  expenseCount: number
+  netBalance: number
+}
 
 /** `GET /api/mobile/home` — everything the Dashboard screen shows. */
 export interface MobileHomeResponseDto {
@@ -19,8 +32,8 @@ export interface MobileHomeResponseDto {
   /** Income/expense totals of `period`. */
   monthSummary: TransactionTotals
   /** The budget of `period`, or null when that month has none. */
-  budget: EnhancedBudget | null
-  recentTransactions: EnhancedTransaction[]
+  budget: Budget
+  recentTransactions: Transaction[]
   /** Inputs for the app's level/XP/streak rules (computed on the device). */
   activity: {
     /** All-time totals. */
@@ -28,12 +41,4 @@ export interface MobileHomeResponseDto {
     /** Instants of the latest movements, newest first, for the daily streak. */
     recentDates: Date[]
   }
-}
-
-export interface TransactionTotals {
-  totalIncome: number
-  totalExpense: number
-  incomeCount: number
-  expenseCount: number
-  netBalance: number
 }

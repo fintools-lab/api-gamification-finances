@@ -1,8 +1,8 @@
 import express from 'express';
-import { mobileController } from '../controllers/mobile.controller';
-import { authenticateJWT } from '../middleware/auth';
-import { validate } from '../middleware/validate';
-import { mobileHomeValidation } from '../validators/mobile.validator';
+import { mobileController } from './mobile.controller';
+import { authenticateJWT } from '../../middleware/auth';
+import { validate } from '../../middleware/validate';
+import { mobileHomeValidation } from './mobile.validator';
 
 /**
  * Mobile BFF (backend for frontend): screen-sized endpoints for the mobile
@@ -68,4 +68,4 @@ const router = express.Router();
  */
 router.get('/home', authenticateJWT, mobileHomeValidation, validate, mobileController.home.bind(mobileController));
 
-export { router as mobileRoutes };
+export { router as mobileBffRoutes };

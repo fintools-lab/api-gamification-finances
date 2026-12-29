@@ -1,6 +1,6 @@
 import { type Request, type Response, type NextFunction } from 'express';
-import { mobileService } from '../services/mobile.service';
-import { type AuthUser } from '../types';
+import { mobileService } from './mobile.service';
+import { type AuthUser } from '../../types';
 
 type AuthedRequest = Request & { user?: AuthUser };
 

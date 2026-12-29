@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { validationResult } from 'express-validator';
-import { mobileHomeValidation } from '../../validators/mobile.validator';
+import { mobileHomeValidation } from '../mobile.validator';
 
 const invalidFields = async (query: Record<string, string>): Promise<string[]> => {
   const req = { query } as never;

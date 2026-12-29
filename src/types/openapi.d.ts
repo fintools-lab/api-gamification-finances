@@ -818,90 +818,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/mobile/home": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Dashboard data for the mobile app in one request
-         * @description Replaces the Dashboard's separate calls to `/auth/me`, `/accounts`,
-         *     `/transactions/monthly/:y/:m`, `/transactions?limit=5`, `/budgets`
-         *     and `/transactions/summary`. `activity.recentDates` are the instants of
-         *     the latest 100 movements, for the streak the app computes.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Send together with `month`. Defaults to the current local month. */
-                    year?: number;
-                    /** @description 0-11 (January = 0). Send together with `year`. */
-                    month?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Dashboard data */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            /** @example true */
-                            success?: boolean;
-                            message?: string;
-                            data?: {
-                                user?: components["schemas"]["UserProfile"];
-                                period?: {
-                                    /** @example 2026 */
-                                    year?: number;
-                                    /**
-                                     * @description 0-11
-                                     * @example 11
-                                     */
-                                    month?: number;
-                                };
-                                accounts?: Record<string, never>[];
-                                /** @description Sum of active accounts */
-                                totalBalance?: number;
-                                monthSummary?: components["schemas"]["TransactionTotals"];
-                                /** @description Budget of the period, or null */
-                                budget?: Record<string, never> | null;
-                                recentTransactions?: components["schemas"]["Transaction"][];
-                                activity?: {
-                                    summary?: components["schemas"]["TransactionTotals"];
-                                    recentDates?: string[];
-                                };
-                            };
-                        };
-                    };
-                };
-                /** @description Validation error (VALIDATION_ERROR) */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                401: components["responses"]["UnauthorizedError"];
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/budgets/{id}": {
         parameters: {
             query?: never;
@@ -1696,6 +1612,90 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mobile/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard data for the mobile app in one request
+         * @description Replaces the Dashboard's separate calls to `/auth/me`, `/accounts`,
+         *     `/transactions/monthly/:y/:m`, `/transactions?limit=5`, `/budgets`
+         *     and `/transactions/summary`. `activity.recentDates` are the instants of
+         *     the latest 100 movements, for the streak the app computes.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Send together with `month`. Defaults to the current local month. */
+                    year?: number;
+                    /** @description 0-11 (January = 0). Send together with `year`. */
+                    month?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Dashboard data */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example true */
+                            success?: boolean;
+                            message?: string;
+                            data?: {
+                                user?: components["schemas"]["UserProfile"];
+                                period?: {
+                                    /** @example 2026 */
+                                    year?: number;
+                                    /**
+                                     * @description 0-11
+                                     * @example 11
+                                     */
+                                    month?: number;
+                                };
+                                accounts?: Record<string, never>[];
+                                /** @description Sum of active accounts */
+                                totalBalance?: number;
+                                monthSummary?: components["schemas"]["TransactionTotals"];
+                                /** @description Budget of the period, or null */
+                                budget?: Record<string, never> | null;
+                                recentTransactions?: components["schemas"]["Transaction"][];
+                                activity?: {
+                                    summary?: components["schemas"]["TransactionTotals"];
+                                    recentDates?: string[];
+                                };
+                            };
+                        };
+                    };
+                };
+                /** @description Validation error (VALIDATION_ERROR) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                401: components["responses"]["UnauthorizedError"];
             };
         };
         put?: never;

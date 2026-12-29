@@ -6,7 +6,7 @@ import { transactionRoutes } from './transactions';
 import { budgetRoutes } from './budgets';
 import { accountRoutes } from './accounts';
 import { plannedEventRoutes } from './plannedEvents';
-import { mobileRoutes } from './mobile';
+import { mobileBffRoutes } from '../bff/mobile/mobile.routes';
 import { isApiDocsEnabled } from '../config/env';
 
 const router = express.Router();
@@ -105,7 +105,8 @@ router.use('/transactions', transactionRoutes);
 router.use('/budgets', budgetRoutes);
 router.use('/accounts', accountRoutes);
 router.use('/planned-events', plannedEventRoutes);
-// Mobile BFF: screen-sized responses composed from the services above.
-router.use('/mobile', mobileRoutes);
+// BFF (backend for frontend) — src/bff/: screen-sized responses for one
+// client, composed from the core services. The core never imports src/bff.
+router.use('/mobile', mobileBffRoutes);
 
 export { router as routes };
